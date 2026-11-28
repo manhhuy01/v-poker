@@ -8,13 +8,10 @@ import NoSleep from 'nosleep.js';
 import * as api from '../api/poker'
 import * as socket from '../api/socket'
 import MenuSide from '../components/menuSide'
-import GameV1 from '../components/game-v1/game'
-import GameV2 from '../components/game'
+import Game from '../components/game-v1/game'
 import Setting from '../components/setting'
 import TopMenu from '../components/topMenu'
 import { transformPosition } from '../utils'
-import { UI_VERSIONS } from '../utils/uiVersion'
-import { UiVersionProvider, useUiVersion } from '../components/uiVersion'
 import UserModal from '../components/userModal'
 import AddModal from '../components/addModal'
 import Loading from '../components/loading'
@@ -51,9 +48,8 @@ export async function getServerSideProps(context) {
 
 }
 
-function HomeContent({ user, token }) {
+export default function Home({ user, token }) {
   const [data, setData] = useState({});
-  const { version, ready } = useUiVersion();
 
   const [openMenuEdit, setMenuEdit] = useState(false)
   const [profileEdit, setProfileEdit] = useState();
@@ -226,8 +222,6 @@ function HomeContent({ user, token }) {
     setAddModal(false)
   }
 
-  const GameView = version === UI_VERSIONS.V1 ? GameV1 : GameV2;
-
   return (
     <div>
       <Head>
@@ -251,19 +245,16 @@ function HomeContent({ user, token }) {
               onLobbyClick={() => setOpenLobby(true)}
               onChatOpen={() => setOpenChat(true)}
             />
-            {ready && (
-              <GameView
-                key={version}
-                data={data}
-                user={user}
-                onEditClick={onEditClick}
-                onAddClick={onAddClick}
-                onChatOpen={() => setOpenChat(true)}
-                messages={messages}
-                countChat={countChat}
-                charms={charms}
-              />
-            )}
+            <Game
+              data={data}
+              user={user}
+              onEditClick={onEditClick}
+              onAddClick={onAddClick}
+              onChatOpen={() => setOpenChat(true)}
+              messages={messages}
+              countChat={countChat}
+              charms={charms}
+            />
           </div>
           <Chat
             user={user}
@@ -297,18 +288,10 @@ function HomeContent({ user, token }) {
         }
 
         {
-          (!data.players || !ready) && <Loading />
+          !data.players && <Loading />
         }
       </main>
     </div>
 
-  )
-}
-
-export default function Home(props) {
-  return (
-    <UiVersionProvider userName={props?.user?.userName}>
-      <HomeContent {...props} />
-    </UiVersionProvider>
   )
 }

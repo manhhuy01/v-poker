@@ -3,13 +3,10 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 
 import MenuSide from '../components/menuSide'
-import GameV1 from '../components/game-v1/game'
-import GameV2 from '../components/game'
+import Game from '../components/game-v1/game'
 import TopMenu from '../components/topMenu'
 import normalFull2Data from '../mocks/normalFull2Data.json'
 import { transformPosition } from '../utils'
-import { UI_VERSIONS, UI_VERSION_VALUES } from '../utils/uiVersion'
-import { UiVersionProvider, useUiVersion } from '../components/uiVersion'
 import { CHARM_TYPES, CHARM_DURATION_MS } from '../utils/charms'
 
 const rawData = normalFull2Data
@@ -72,12 +69,11 @@ function buildChipDemo(base) {
   ]
 }
 
-function MockContent() {
+export default function MockPage() {
   const router = useRouter()
   const [mode, setMode] = useState('playing')
   const [json, setJson] = useState(() => JSON.stringify(rawData, null, 2))
   const [error, setError] = useState('')
-  const { version, ready, setVersion } = useUiVersion()
 
   useEffect(() => {
     if (router.query?.demo !== 'chips') return undefined
@@ -90,14 +86,6 @@ function MockContent() {
     }, 1400)
     return () => clearInterval(id)
   }, [router.query?.demo])
-
-  // Dev convenience: /mock?ui=v2 previews a table version without touching the menu.
-  useEffect(() => {
-    const fromQuery = router.query?.ui
-    if (typeof fromQuery === 'string' && UI_VERSION_VALUES.includes(fromQuery)) {
-      setVersion(fromQuery)
-    }
-  }, [router.query?.ui, setVersion])
 
   const user = {
     userName: MOCK_USER_NAME,
@@ -138,7 +126,6 @@ function MockContent() {
   const onPickCharm = ({ type, value }) => {
     setCharms((prev) => ({ ...prev, [data?.user?.userName]: { id: Date.now(), type, value } }))
   }
-  const GameView = version === UI_VERSIONS.V1 ? GameV1 : GameV2
   return (
    <div>
       <Head>
@@ -162,32 +149,21 @@ function MockContent() {
               onLobbyClick={noop}
               onChatOpen={noop}
             />
-            {ready && (
-              <GameView
-                key={version}
-                data={data}
-                user={user}
-                onEditClick={noop}
-                onAddClick={noop}
-                onChatOpen={noop}
-                messages={[]}
-                countChat={0}
-                charms={charms}
-                onPickCharm={onPickCharm}
-              />
-            )}
+            <Game
+              data={data}
+              user={user}
+              onEditClick={noop}
+              onAddClick={noop}
+              onChatOpen={noop}
+              messages={[]}
+              countChat={0}
+              charms={charms}
+              onPickCharm={onPickCharm}
+            />
           </div>
         </div>
       </main>
     </div>
-  )
-}
-
-export default function MockPage() {
-  return (
-    <UiVersionProvider userName={MOCK_USER_NAME}>
-      <MockContent />
-    </UiVersionProvider>
   )
 }
 
