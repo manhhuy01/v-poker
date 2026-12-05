@@ -17,6 +17,8 @@ import AddModal from '../components/addModal'
 import Loading from '../components/loading'
 import Chat from '../components/chat';
 import { CHARM_DURATION_MS } from '../utils/charms'
+import { onDisconnectAction, AUTH_FAILED, RECONNECTING } from '../utils/socketStatus'
+import ReconnectingBanner from '../components/reconnectingBanner'
 
 
 export async function getServerSideProps(context) {
@@ -71,6 +73,8 @@ export default function Home({ user, token }) {
   const [countChat, setCountChat] = useState(0)
   // userName -> latest charm ({ id, type }) still showing on that seat
   const [charms, setCharms] = useState({})
+  // true khi socket rớt và socket.io đang tự kết nối lại
+  const [reconnecting, setReconnecting] = useState(false)
 
   useEffect(() => {
     var noSleep = new NoSleep();
@@ -117,12 +121,23 @@ export default function Home({ user, token }) {
     socket.subscribeToGetNotification((err, notificationData) => {
       setNotification({ ...notificationData })
     })
-    socket.subscribeToDisconnect((err, disconnected) => {
-      if (disconnected) {
-        // reload
-        window.location.href = '/'
+    const goToLogin = () => {
+      document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      window.location.href = '/login'
+    }
+    socket.subscribeToAuthError(goToLogin)
+    socket.subscribeToDisconnect((reason) => {
+      // Không reload trang: socket.io tự kết nối lại, server gửi lại full state.
+      switch (onDisconnectAction(reason)) {
+        case AUTH_FAILED:
+          return goToLogin()
+        case RECONNECTING:
+          return setReconnecting(true)
+        default:
+          return
       }
     })
+    socket.subscribeToConnect(() => setReconnecting(false))
 
     socket.subscribeToGetMessage((dataAPI) => {
       console.log('dataAPI', dataAPI)
@@ -289,6 +304,9 @@ export default function Home({ user, token }) {
 
         {
           !data.players && <Loading />
+        }
+        {
+          reconnecting && <ReconnectingBanner />
         }
       </main>
     </div>
