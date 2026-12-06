@@ -51,9 +51,21 @@ export const subscribeToCharm = (cb) => {
   socket.on('charm', cb);
 }
 
+// Không reload trang khi rớt: socket.io-client tự reconnect (có backoff), server gửi lại
+// full state qua 'data' khi kết nối lại. cb nhận reason của socket.io.
 export const subscribeToDisconnect = (cb) => {
   if (!socket) return (true);
-  socket.on('disconnect', () => {
-    return cb(null, true);
-  });
+  socket.on('disconnect', (reason) => cb(reason));
+}
+
+// Gọi mỗi lần kết nối (lần đầu và mỗi lần kết nối lại thành công).
+export const subscribeToConnect = (cb) => {
+  if (!socket) return (true);
+  socket.on('connect', cb);
+}
+
+// Server báo token không hợp lệ (ngay sau đó server sẽ ngắt kết nối).
+export const subscribeToAuthError = (cb) => {
+  if (!socket) return (true);
+  socket.on('auth_error', cb);
 }
