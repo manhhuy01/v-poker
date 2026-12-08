@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useToasts } from 'react-toast-notifications'
 import Head from 'next/head'
-import useSound from 'use-sound';
 import NoSleep from 'nosleep.js';
 
 
@@ -19,6 +18,7 @@ import Chat from '../components/chat';
 import { CHARM_DURATION_MS } from '../utils/charms'
 import { onDisconnectAction, AUTH_FAILED, RECONNECTING } from '../utils/socketStatus'
 import ReconnectingBanner from '../components/reconnectingBanner'
+import { useAppSound } from '../hooks/useAppSound'
 
 
 export async function getServerSideProps(context) {
@@ -61,11 +61,11 @@ export default function Home({ user, token }) {
   const [addPosition, setAddPosition] = useState()
   const [notification, setNotification] = useState({})
 
-  const [playChipSound] = useSound('/chip-sound.mp3');
-  const [playCheckSound] = useSound('/check-sound.mp3');
-  const [playTipSound] = useSound('/tip.mp3');
-  const [playCashSound] = useSound('/cash.mp3');
-  const [playShuffleSound] = useSound('/shuffle.mp3');
+  const playChipSound = useAppSound('/chip-sound.mp3');
+  const playCheckSound = useAppSound('/check-sound.mp3');
+  const playTipSound = useAppSound('/tip.mp3');
+  const playCashSound = useAppSound('/cash.mp3');
+  const playShuffleSound = useAppSound('/shuffle.mp3');
   const [openLobby, setOpenLobby] = useState(false);
   const [openChat, setOpenChat] = useState(false);
   const { addToast } = useToasts()
