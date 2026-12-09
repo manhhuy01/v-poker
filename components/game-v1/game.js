@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useToasts } from 'react-toast-notifications'
 
-import useSound from 'use-sound';
+import { useAppSound } from '../../hooks/useAppSound';
 
 import Position from './materials/position'
 import CharmPicker from '../charm/charmPicker'
@@ -17,7 +17,7 @@ import ChatFloating from './chatFloating'
 import QuickChatInput from './quickChatInput'
 
 export default function Game({ data, onEditClick, onAddClick, onChatOpen, messages, countChat, charms = {}, onPickCharm }) {
-  const [playDingSound] = useSound('/ding.mp3');
+  const playDingSound = useAppSound('/ding.mp3');
   const [isFullScreen, setFullScreen] = useState(false)
   const [isLoadingDealerAction, setLoadingDealerAction] = useState(false)
 

@@ -4,12 +4,14 @@ import Setting from './setting';
 import Deposit from './deposit';
 import { removeFromTable } from '../api/poker';
 import { useToasts } from 'react-toast-notifications';
+import { useSoundEnabled } from '../hooks/useAppSound';
 
 export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpen }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
   const currentUser = data?.user || user;
   const { addToast } = useToasts();
+  const [soundEnabled, toggleSound] = useSoundEnabled();
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -66,6 +68,23 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
             <span className="hidden sm:inline-block">Trò chuyện</span>
+          </button>
+
+          <button
+            onClick={toggleSound}
+            title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            aria-pressed={!soundEnabled}
+            className="px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 flex items-center whitespace-nowrap"
+          >
+            <svg className={`w-4 h-4 ${soundEnabled ? 'text-indigo-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5L6 9H2v6h4l5 4V5z" />
+              {soundEnabled ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9l6 6m0-6l-6 6" />
+              )}
+            </svg>
           </button>
 
         </div>
