@@ -1,0 +1,23 @@
+/* Recap 2026 — animation thuần CSS keyframes */
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.d1 { animation-delay: 0.12s; }
+.d2 { animation-delay: 0.3s; }
+.d3 { animation-delay: 0.5s; }
+.d4 { animation-delay: 0.7s; }
+.pop { animation: pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.2s both; }
+.wobble { animation: wobble 2.4s ease-in-out 0.9s infinite; display: inline-block; }
+.flip { animation: flip 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.flip2 { animation: flip 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both; }
+.fill { animation: fill 0.45s ease-out both; transform-origin: left; }
+.shine { background-size: 200% 100%; animation: shine 4s linear infinite; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg) scale(1.05); } 75% { transform: rotate(8deg) scale(1.05); } }
+@keyframes flip { from { opacity: 0; transform: perspective(600px) rotateY(90deg); } to { opacity: 1; transform: perspective(600px) rotateY(0); } }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pop, .wobble, .flip, .flip2, .fill, .shine { animation: none; }
+}
