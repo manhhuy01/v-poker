@@ -3,7 +3,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { fetchUserRecap, mockFromQuery, RecapNotFound } from '../../api/recap'
-import { buildUserSlides } from '../../utils/recapCopy'
+import { buildUserSlides, hasTokenCookie } from '../../utils/recapCopy'
 import { UserStory, Loading, ErrorScreen, FullScreenMessage, withMock } from '../../components/recap/RecapScreens'
 
 // Trang PUBLIC: không getServerSideProps, không cần token. Dữ liệu tải 1 request phía client.
@@ -13,6 +13,9 @@ export default function UserRecapPage() {
   const mock = mockFromQuery(router.query)
   const [state, setState] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  // chỉ người đã đăng nhập mới thấy link replay (trang replay cần token)
+  const [loggedIn, setLoggedIn] = useState(false)
+  useEffect(() => { setLoggedIn(hasTokenCookie(document.cookie)) }, [])
 
   useEffect(() => {
     if (!router.isReady || !userName) return
@@ -27,8 +30,8 @@ export default function UserRecapPage() {
   const tableHref = withMock('/recap', mock)
   const hrefFor = (name) => withMock(`/recap/${encodeURIComponent(name)}`, mock)
   const slides = useMemo(() => (state.status === 'ok'
-    ? buildUserSlides(state.data, { replayHref: (id) => `/report/game/${id}?returnTo=${encodeURIComponent(`/recap/${userName}`)}` })
-    : []), [state, userName])
+    ? buildUserSlides(state.data, { replayHref: loggedIn ? (id) => `/report/game/${id}?returnTo=${encodeURIComponent(`/recap/${userName}`)}` : null })
+    : []), [state, userName, loggedIn])
 
   return (
     <>

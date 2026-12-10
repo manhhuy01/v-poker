@@ -87,9 +87,18 @@ describe('buildUserSlides', () => {
     expect(keys(s)).toEqual(expect.arrayContaining(['net', 'balanceChart', 'biggestWin', 'worstLoss', 'style', 'luckyCards', 'nemesis', 'victim', 'rebuys', 'rank']))
     expect(new Set(keys(s)).size).toBe(s.length)
   })
-  test('link replay', () => {
-    const s = c.buildUserSlides(user())
+  test('đã đăng nhập: có link replay', () => {
+    const s = c.buildUserSlides(user(), { replayHref: (id) => `/report/game/${id}` })
     expect(s.find((x) => x.key === 'biggestWin').link.href).toBe('/report/game/10234')
+    expect(s.find((x) => x.key === 'worstLoss').link.href).toBe('/report/game/11877')
+    expect(s.find((x) => x.key === 'bestHand').link.href).toBe('/report/game/12001')
+  })
+  test('chưa đăng nhập: ẩn link replay, vẫn giữ số tiền + ngày', () => {
+    const s = c.buildUserSlides(user())
+    expect(s.filter((x) => x.link)).toEqual([])
+    const win = s.find((x) => x.key === 'biggestWin')
+    expect(win.big).toBe('+482.000')
+    expect(win.title).toBe('Ngày 14/03/2026')
     expect(s.find((x) => x.key === 'worstLoss').big).toBe('-315.000')
   })
   test('bỏ qua slide khi field null', () => {
@@ -125,7 +134,25 @@ describe('buildUserSlides', () => {
   test('null data -> []', () => expect(c.buildUserSlides(null)).toEqual([]))
 })
 
+describe('hasTokenCookie', () => {
+  test('nhận cookie token', () => {
+    expect(c.hasTokenCookie('token=abc')).toBe(true)
+    expect(c.hasTokenCookie('foo=1; token=a=b; bar=2')).toBe(true)
+  })
+  test('không có / rỗng', () => {
+    expect(c.hasTokenCookie('')).toBe(false)
+    expect(c.hasTokenCookie('token=; foo=1')).toBe(false)
+    expect(c.hasTokenCookie('mytoken=abc')).toBe(false)
+    expect(c.hasTokenCookie(undefined)).toBe(false)
+  })
+})
+
 describe('buildTableSlides', () => {
+  test('link pot to nhất chỉ khi đã đăng nhập', () => {
+    expect(c.buildTableSlides({ ...tableFixture }).find((x) => x.key === 'biggestPot').link).toBeNull()
+    const s = c.buildTableSlides({ ...tableFixture }, { replayHref: (id) => `/report/game/${id}` })
+    expect(s.find((x) => x.key === 'biggestPot').link.href).toBe('/report/game/11502')
+  })
   test('có award + leaderboard + players cuối', () => {
     const s = c.buildTableSlides({ ...tableFixture })
     expect(keys(s)).toEqual(expect.arrayContaining(['totalHands', 'biggestPot', 'award-allInKing', 'award-comeback', 'leaderboard']))

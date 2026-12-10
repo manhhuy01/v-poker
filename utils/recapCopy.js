@@ -151,8 +151,20 @@ const BEST_HAND_LINES = {
   straightFlush: 'Thùng phá sảnh! Chụp màn hình đóng khung treo phòng khách đi.',
 }
 
+// ---------- link replay ----------
+// Trang replay cần đăng nhập: chỉ hiện link khi người xem có cookie token.
+function hasTokenCookie(cookieString) {
+  if (typeof cookieString !== 'string') return false
+  return cookieString.split(';').some((part) => {
+    const [k, ...v] = part.trim().split('=')
+    return k === 'token' && v.join('=').trim() !== ''
+  })
+}
+// replayHref = null (chưa đăng nhập) -> không có link, nội dung slide vẫn giữ nguyên
+const replayLink = (replayHref, id, label) => (replayHref && id ? { href: replayHref(id), label } : null)
+
 // ---------- slides cá nhân ----------
-function buildUserSlides(d, { replayHref = (id) => `/report/game/${id}` } = {}) {
+function buildUserSlides(d, { replayHref = null } = {}) {
   if (!d) return []
   const seed = d.userName || ''
   const slides = []
@@ -193,11 +205,11 @@ function buildUserSlides(d, { replayHref = (id) => `/report/game/${id}` } = {}) 
   }
 
   if (d.biggestWin) {
-    push({ key: 'biggestWin', theme: 'emerald', emoji: '🤑', kicker: 'Ván thắng đậm nhất', big: signed(Math.abs(d.biggestWin.amount)), tone: 'pos', title: fmtDate(d.biggestWin.date) ? `Ngày ${fmtDate(d.biggestWin.date)}` : 'Một ngày đẹp trời', lines: [pick(seed, 'bw', ['Ván này chắc bạn kể đi kể lại cả năm rồi.', 'Hôm đó bạn đi đứng cũng khác.'])], link: d.biggestWin.pokerLogId ? { href: replayHref(d.biggestWin.pokerLogId), label: 'Xem lại ván huyền thoại ▶' } : null })
+    push({ key: 'biggestWin', theme: 'emerald', emoji: '🤑', kicker: 'Ván thắng đậm nhất', big: signed(Math.abs(d.biggestWin.amount)), tone: 'pos', title: fmtDate(d.biggestWin.date) ? `Ngày ${fmtDate(d.biggestWin.date)}` : 'Một ngày đẹp trời', lines: [pick(seed, 'bw', ['Ván này chắc bạn kể đi kể lại cả năm rồi.', 'Hôm đó bạn đi đứng cũng khác.'])], link: replayLink(replayHref, d.biggestWin.pokerLogId, 'Xem lại ván huyền thoại ▶') })
   }
 
   if (d.worstLoss) {
-    push({ key: 'worstLoss', theme: 'rose', emoji: '🫠', kicker: 'Ván thua đau nhất', big: '-' + fmt(Math.abs(d.worstLoss.amount)), tone: 'neg', title: fmtDate(d.worstLoss.date) ? `Ngày ${fmtDate(d.worstLoss.date)}` : 'Một ngày không muốn nhớ', lines: [pick(seed, 'wl', ['Đến giờ vẫn còn nằm mơ thấy river hôm đó.', 'Chúng ta không nhắc lại chuyện này nữa. Nhưng mà link đây.'])], link: d.worstLoss.pokerLogId ? { href: replayHref(d.worstLoss.pokerLogId), label: 'Dám xem lại không? ▶' } : null })
+    push({ key: 'worstLoss', theme: 'rose', emoji: '🫠', kicker: 'Ván thua đau nhất', big: '-' + fmt(Math.abs(d.worstLoss.amount)), tone: 'neg', title: fmtDate(d.worstLoss.date) ? `Ngày ${fmtDate(d.worstLoss.date)}` : 'Một ngày không muốn nhớ', lines: [pick(seed, 'wl', ['Đến giờ vẫn còn nằm mơ thấy river hôm đó.', 'Chúng ta không nhắc lại chuyện này nữa. Nhắc vậy thôi.'])], link: replayLink(replayHref, d.worstLoss.pokerLogId, 'Dám xem lại không? ▶') })
   }
 
   if (d.longestWinStreak || d.longestLoseStreak) {
@@ -231,7 +243,7 @@ function buildUserSlides(d, { replayHref = (id) => `/report/game/${id}` } = {}) 
   if (d.bestHand) {
     const vn = HAND_NAMES_VI[d.bestHand.key]
     const date = fmtDate(d.bestHand.date)
-    push({ key: 'bestHand', theme: 'yellow', emoji: '✨', kicker: 'Tay bài đẹp nhất năm (lúc lật bài)', big: vn || d.bestHand.name, title: [vn && vn !== d.bestHand.name ? d.bestHand.name : '', date ? `ngày ${date}` : ''].filter(Boolean).join(' · '), lines: [BEST_HAND_LINES[d.bestHand.key] || 'Khoảnh khắc này đáng được đóng khung.'], link: d.bestHand.pokerLogId ? { href: replayHref(d.bestHand.pokerLogId), label: 'Xem lại ▶' } : null })
+    push({ key: 'bestHand', theme: 'yellow', emoji: '✨', kicker: 'Tay bài đẹp nhất năm (lúc lật bài)', big: vn || d.bestHand.name, title: [vn && vn !== d.bestHand.name ? d.bestHand.name : '', date ? `ngày ${date}` : ''].filter(Boolean).join(' · '), lines: [BEST_HAND_LINES[d.bestHand.key] || 'Khoảnh khắc này đáng được đóng khung.'], link: replayLink(replayHref, d.bestHand.pokerLogId, 'Xem lại ▶') })
   }
 
   if (d.tableMate) {
@@ -269,7 +281,7 @@ const AWARDS = {
   comeback: { name: 'Phượng hoàng tái sinh', emoji: '🐦‍🔥', fmtValue: (v) => `gỡ lại ${fmt(Math.abs(v))} chip`, line: 'Tưởng hết cứu, ai ngờ lội ngược dòng ngoạn mục.' },
 }
 
-function buildTableSlides(t, { replayHref = (id) => `/report/game/${id}` } = {}) {
+function buildTableSlides(t, { replayHref = null } = {}) {
   if (!t) return []
   const slides = []
   slides.push({ key: 'intro', theme: 'violet', emoji: '🃏', kicker: 'V-Poker Recap 2026', big: 'Cả bàn', title: 'Một năm nhìn lại: ai gánh, ai bị gánh?', lines: ['Chạm phải để xem tiếp 👉'] })
@@ -281,7 +293,7 @@ function buildTableSlides(t, { replayHref = (id) => `/report/game/${id}` } = {})
   }
   if (t.biggestPot) {
     const p = t.biggestPot
-    slides.push({ key: 'biggestPot', theme: 'emerald', emoji: '💎', kicker: 'Pot to nhất năm', big: fmt(p.amount), tone: 'pos', title: p.winner ? `${p.winner} ôm trọn${fmtDate(p.date) ? ` ngày ${fmtDate(p.date)}` : ''}` : fmtDate(p.date), lines: ['Cả bàn vẫn chưa hết sốc.'], link: p.pokerLogId ? { href: replayHref(p.pokerLogId), label: 'Xem lại ván này ▶' } : null })
+    slides.push({ key: 'biggestPot', theme: 'emerald', emoji: '💎', kicker: 'Pot to nhất năm', big: fmt(p.amount), tone: 'pos', title: p.winner ? `${p.winner} ôm trọn${fmtDate(p.date) ? ` ngày ${fmtDate(p.date)}` : ''}` : fmtDate(p.date), lines: ['Cả bàn vẫn chưa hết sốc.'], link: replayLink(replayHref, p.pokerLogId, 'Xem lại ván này ▶') })
   }
   if (t.busiestDay) {
     slides.push({ key: 'busiestDay', theme: 'indigo', emoji: '🔥', kicker: 'Ngày cháy nhất', big: fmtDate(t.busiestDay.date), title: `${fmt(t.busiestDay.hands)} ván trong một ngày`, lines: ['Hôm đó không ai làm việc gì khác cả.'] })
@@ -300,6 +312,7 @@ function buildTableSlides(t, { replayHref = (id) => `/report/game/${id}` } = {})
 }
 
 module.exports = {
+  hasTokenCookie,
   HAND_NAMES_VI,
   fmt, signed, compact, pct, fmtDate, monthNumber, parseCard,
   pickPersona, PERSONAS, AWARDS,

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { fetchTableRecap, mockFromQuery } from '../../api/recap'
-import { buildTableSlides } from '../../utils/recapCopy'
+import { buildTableSlides, hasTokenCookie } from '../../utils/recapCopy'
 import { UserStory, Loading, ErrorScreen, withMock } from '../../components/recap/RecapScreens'
 
 // Trang PUBLIC: recap cả bàn + danh sách người chơi.
@@ -11,6 +11,9 @@ export default function TableRecapPage() {
   const mock = mockFromQuery(router.query)
   const [state, setState] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  // chỉ người đã đăng nhập mới thấy link replay (trang replay cần token)
+  const [loggedIn, setLoggedIn] = useState(false)
+  useEffect(() => { setLoggedIn(hasTokenCookie(document.cookie)) }, [])
 
   useEffect(() => {
     if (!router.isReady) return
@@ -24,8 +27,8 @@ export default function TableRecapPage() {
 
   const hrefFor = (name) => withMock(`/recap/${encodeURIComponent(name)}`, mock)
   const slides = useMemo(() => (state.status === 'ok'
-    ? buildTableSlides(state.data, { replayHref: (id) => `/report/game/${id}?returnTo=${encodeURIComponent('/recap')}` })
-    : []), [state])
+    ? buildTableSlides(state.data, { replayHref: loggedIn ? (id) => `/report/game/${id}?returnTo=${encodeURIComponent('/recap')}` : null })
+    : []), [state, loggedIn])
 
   return (
     <>
