@@ -1,0 +1,107 @@
+{
+  "window": {
+    "from": "2026-01-01",
+    "to": "2026-12-10"
+  },
+  "totalHands": 18240,
+  "totalPlayers": 9,
+  "totalPotChips": 96400000,
+  "biggestPot": {
+    "amount": 1250000,
+    "pokerLogId": 11502,
+    "date": "2026-07-19",
+    "winner": "tuan"
+  },
+  "busiestDay": {
+    "date": "2026-04-30",
+    "hands": 412
+  },
+  "leaderboard": [
+    {
+      "userName": "tuan",
+      "net": 1820000,
+      "hands": 3010,
+      "winRate": 0.29
+    },
+    {
+      "userName": "huy",
+      "net": 897627,
+      "hands": 3421,
+      "winRate": 0.237
+    },
+    {
+      "userName": "long",
+      "net": 310000,
+      "hands": 2980,
+      "winRate": 0.25
+    },
+    {
+      "userName": "an",
+      "net": 120000,
+      "hands": 1502,
+      "winRate": 0.22
+    },
+    {
+      "userName": "khoa",
+      "net": -45000,
+      "hands": 820,
+      "winRate": 0.2
+    },
+    {
+      "userName": "binh",
+      "net": -260000,
+      "hands": 1900,
+      "winRate": 0.21
+    },
+    {
+      "userName": "duc",
+      "net": -480000,
+      "hands": 2210,
+      "winRate": 0.19
+    },
+    {
+      "userName": "phuc",
+      "net": -690000,
+      "hands": 1450,
+      "winRate": 0.17
+    },
+    {
+      "userName": "minh",
+      "net": -1210000,
+      "hands": 947,
+      "winRate": 0.15
+    }
+  ],
+  "awards": [
+    {
+      "key": "allInKing",
+      "userName": "duc",
+      "value": 214
+    },
+    {
+      "key": "mostPatient",
+      "userName": "an",
+      "value": 0.78
+    },
+    {
+      "key": "grinder",
+      "userName": "huy",
+      "value": 3421
+    },
+    {
+      "key": "luckiest",
+      "userName": "tuan",
+      "value": 0.29
+    },
+    {
+      "key": "biggestDonor",
+      "userName": "minh",
+      "value": 1210000
+    },
+    {
+      "key": "comeback",
+      "userName": "long",
+      "value": 640000
+    }
+  ]
+}

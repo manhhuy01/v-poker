@@ -70,6 +70,16 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
             <span className="hidden sm:inline-block">Trò chuyện</span>
           </button>
 
+          {currentUser?.userName && (
+            <Link
+              href={`/recap/${encodeURIComponent(currentUser.userName)}`}
+              title="Recap 2026 của bạn"
+              className="px-3 py-2 rounded-lg text-[13px] font-bold bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white transition-all hover:brightness-110 active:scale-95 whitespace-nowrap"
+            >
+              🎉<span className="hidden sm:inline"> Recap 2026</span>
+            </Link>
+          )}
+
           <button
             onClick={toggleSound}
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
@@ -122,6 +132,17 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <span>Thống kê (Report)</span>
+            </Link>
+
+            {currentUser?.userName && (
+              <Link href={`/recap/${encodeURIComponent(currentUser.userName)}`} className="flex items-center space-x-3 px-4 py-3 text-sm font-medium hover:bg-white/5 transition-colors">
+                <span className="w-5 text-center">🎉</span>
+                <span>Recap 2026 của bạn</span>
+              </Link>
+            )}
+            <Link href="/recap" className="flex items-center space-x-3 px-4 py-3 text-sm font-medium hover:bg-white/5 transition-colors">
+              <span className="w-5 text-center">🏆</span>
+              <span>Recap 2026 cả bàn</span>
             </Link>
 
             {data?.user?.isDealer && (

@@ -1,0 +1,327 @@
+{
+  "userName": "huy",
+  "window": {
+    "from": "2026-01-01",
+    "to": "2026-12-10"
+  },
+  "hands": {
+    "played": 3421,
+    "won": 812,
+    "lost": 2609,
+    "winRate": 0.237
+  },
+  "activeDays": 87,
+  "busiestMonth": {
+    "month": 3,
+    "hands": 612
+  },
+  "favoriteHour": 23,
+  "net": 897627,
+  "balanceSeries": [
+    {
+      "date": "2026-01-03",
+      "balance": -5110
+    },
+    {
+      "date": "2026-01-07",
+      "balance": 8390
+    },
+    {
+      "date": "2026-01-15",
+      "balance": -68953
+    },
+    {
+      "date": "2026-01-18",
+      "balance": -18475
+    },
+    {
+      "date": "2026-01-21",
+      "balance": -12612
+    },
+    {
+      "date": "2026-01-28",
+      "balance": -87408
+    },
+    {
+      "date": "2026-02-04",
+      "balance": -121127
+    },
+    {
+      "date": "2026-02-07",
+      "balance": -188597
+    },
+    {
+      "date": "2026-02-13",
+      "balance": -168976
+    },
+    {
+      "date": "2026-02-16",
+      "balance": -195888
+    },
+    {
+      "date": "2026-02-19",
+      "balance": -141435
+    },
+    {
+      "date": "2026-02-25",
+      "balance": -215940
+    },
+    {
+      "date": "2026-03-06",
+      "balance": -157710
+    },
+    {
+      "date": "2026-03-09",
+      "balance": -189190
+    },
+    {
+      "date": "2026-03-17",
+      "balance": -114713
+    },
+    {
+      "date": "2026-03-24",
+      "balance": -188497
+    },
+    {
+      "date": "2026-03-31",
+      "balance": -125001
+    },
+    {
+      "date": "2026-04-06",
+      "balance": -202002
+    },
+    {
+      "date": "2026-04-10",
+      "balance": -279791
+    },
+    {
+      "date": "2026-04-17",
+      "balance": -334881
+    },
+    {
+      "date": "2026-04-22",
+      "balance": -315007
+    },
+    {
+      "date": "2026-04-26",
+      "balance": -263270
+    },
+    {
+      "date": "2026-04-29",
+      "balance": -203609
+    },
+    {
+      "date": "2026-05-04",
+      "balance": -146741
+    },
+    {
+      "date": "2026-05-13",
+      "balance": -57959
+    },
+    {
+      "date": "2026-05-17",
+      "balance": -120944
+    },
+    {
+      "date": "2026-05-24",
+      "balance": -61207
+    },
+    {
+      "date": "2026-06-01",
+      "balance": -101958
+    },
+    {
+      "date": "2026-06-06",
+      "balance": -166418
+    },
+    {
+      "date": "2026-06-13",
+      "balance": -69743
+    },
+    {
+      "date": "2026-06-16",
+      "balance": -11798
+    },
+    {
+      "date": "2026-06-19",
+      "balance": 60471
+    },
+    {
+      "date": "2026-06-23",
+      "balance": 100603
+    },
+    {
+      "date": "2026-07-01",
+      "balance": 149990
+    },
+    {
+      "date": "2026-07-07",
+      "balance": 142341
+    },
+    {
+      "date": "2026-07-13",
+      "balance": 205842
+    },
+    {
+      "date": "2026-07-19",
+      "balance": 210628
+    },
+    {
+      "date": "2026-07-24",
+      "balance": 185751
+    },
+    {
+      "date": "2026-08-02",
+      "balance": 142875
+    },
+    {
+      "date": "2026-08-10",
+      "balance": 116863
+    },
+    {
+      "date": "2026-08-13",
+      "balance": 177444
+    },
+    {
+      "date": "2026-08-18",
+      "balance": 225121
+    },
+    {
+      "date": "2026-08-24",
+      "balance": 225161
+    },
+    {
+      "date": "2026-09-01",
+      "balance": 252820
+    },
+    {
+      "date": "2026-09-06",
+      "balance": 322454
+    },
+    {
+      "date": "2026-09-09",
+      "balance": 263404
+    },
+    {
+      "date": "2026-09-16",
+      "balance": 283012
+    },
+    {
+      "date": "2026-09-20",
+      "balance": 391491
+    },
+    {
+      "date": "2026-09-25",
+      "balance": 341332
+    },
+    {
+      "date": "2026-10-01",
+      "balance": 361877
+    },
+    {
+      "date": "2026-10-04",
+      "balance": 447045
+    },
+    {
+      "date": "2026-10-07",
+      "balance": 503341
+    },
+    {
+      "date": "2026-10-14",
+      "balance": 495588
+    },
+    {
+      "date": "2026-10-19",
+      "balance": 587855
+    },
+    {
+      "date": "2026-10-24",
+      "balance": 653665
+    },
+    {
+      "date": "2026-10-30",
+      "balance": 715681
+    },
+    {
+      "date": "2026-11-08",
+      "balance": 745272
+    },
+    {
+      "date": "2026-11-11",
+      "balance": 679807
+    },
+    {
+      "date": "2026-11-16",
+      "balance": 714089
+    },
+    {
+      "date": "2026-11-24",
+      "balance": 798192
+    },
+    {
+      "date": "2026-11-27",
+      "balance": 724096
+    },
+    {
+      "date": "2026-12-05",
+      "balance": 817987
+    },
+    {
+      "date": "2026-12-10",
+      "balance": 897627
+    }
+  ],
+  "biggestWin": {
+    "amount": 482000,
+    "pokerLogId": 10234,
+    "date": "2026-03-14"
+  },
+  "worstLoss": {
+    "amount": -315000,
+    "pokerLogId": 11877,
+    "date": "2026-08-02"
+  },
+  "longestWinStreak": 7,
+  "longestLoseStreak": 13,
+  "style": {
+    "foldRate": 0.41,
+    "raiseRate": 0.22,
+    "allInRate": 0.18,
+    "showdownRate": 0.33
+  },
+  "luckyHoleCards": {
+    "cards": [
+      "Ah",
+      "Kh"
+    ],
+    "combo": "AKs",
+    "hands": 46,
+    "net": 238000
+  },
+  "bestHand": {
+    "name": "Full House",
+    "key": "fullHouse",
+    "pokerLogId": 12001,
+    "date": "2026-09-21"
+  },
+  "tableMate": {
+    "userName": "long",
+    "hands": 2980
+  },
+  "nemesis": {
+    "userName": "tuan",
+    "chipsLost": 421000
+  },
+  "victim": {
+    "userName": "minh",
+    "chipsWon": 367000
+  },
+  "rebuys": {
+    "count": 12,
+    "total": 1200000
+  },
+  "rank": {
+    "byNet": 2,
+    "totalPlayers": 9
+  }
+}
