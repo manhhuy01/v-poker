@@ -1,4 +1,5 @@
 import Card from './card'
+import TurnTimerAvatar from './turnTimerAvatar'
 import CharmBadge from '../../charm/charmBadge'
 import { IconEye, IconEyeOff } from '../../poker/icons'
 import { positionName } from '../../../utils/positions'
@@ -49,6 +50,8 @@ export default function position({
   hideCard,
   result,
   charm,
+  turnTimer,
+  clockOffset,
 }) {
   let className;
   switch (+pos) {
@@ -209,7 +212,7 @@ export default function position({
   }[visibleAction] || 'bg-blue-500 text-white border-blue-100 shadow-blue-900/60';
   return (
     <div className={`items-center flex flex-col absolute w-0 h-0 ${className}`}>
-      <div className={`${isThinking ? 'border-gray-700 animate-pulse bg-yellow-500' : 'border-gray-700 bg-gray-600'} rounded-full w-20 h-20  -top-8 absolute  border-4`} />
+      <TurnTimerAvatar isThinking={isThinking} turnTimer={turnTimer} clockOffset={clockOffset} />
       {
         !userName && (
           <div onClick={() => onAddClick(rawPosition || pos)} className=" absolute z-10 text-white w-max -top-6 text-base p-5 cursor-pointer">+</div>

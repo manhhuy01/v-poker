@@ -316,6 +316,12 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
                 hideCard={hideCard}
                 result={data?.position[position]?.resultCard?.name}
                 charm={charms[data?.position[position]?.user?.userName]}
+                turnTimer={
+                  data?.table?.turnTimer?.userName && data?.table?.turnTimer?.userName === data?.position[position]?.user?.userName
+                    ? data.table.turnTimer
+                    : undefined
+                }
+                clockOffset={data?.clockOffset}
               />
             ))
           }
