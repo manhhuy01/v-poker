@@ -100,6 +100,8 @@ export default function Home({ user, token }) {
 
       let normalizeData = {
         ...roomInfo,
+        // lệch đồng hồ server - client, để vòng timer tính đúng theo deadline của server
+        clockOffset: roomInfo.serverNow ? roomInfo.serverNow - Date.now() : 0,
         players: roomInfo.players.map((player) => ({
           ...player,
           isDealer: player.userName === roomInfo.dealer,
