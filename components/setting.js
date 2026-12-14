@@ -7,9 +7,9 @@ import Modal from './modal'
 export default function setting({ data }) {
   const [isOpen, setOpen] = useState(false);
   const sbInput = useRef(null);
-  // Turn timer: mặc định bật, 20 giây/lượt (server cũng mặc định như vậy).
+  // Turn timer: mặc định bật, 60 giây/lượt (server cũng mặc định như vậy).
   const [timerEnabled, setTimerEnabled] = useState(data?.turnTimerEnabled !== false);
-  const [timerSec, setTimerSec] = useState(String(data?.turnTimeoutSec || 20));
+  const [timerSec, setTimerSec] = useState(String(data?.turnTimeoutSec || 60));
   const [loading, setLoading] = useState(false)
   const [loadingReset, setLoadingReset] = useState(false)
   const { addToast } = useToasts()
@@ -43,7 +43,7 @@ export default function setting({ data }) {
 
   const openModal = () => {
     setTimerEnabled(data?.turnTimerEnabled !== false);
-    setTimerSec(String(data?.turnTimeoutSec || 20));
+    setTimerSec(String(data?.turnTimeoutSec || 60));
     setOpen(true);
   }
 
