@@ -49,20 +49,21 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
   }
 
   return (
-    <nav className="absolute top-0 left-0 w-full z-30 bg-gray-900/40 backdrop-blur-md border-b border-white/5 text-white px-4 py-2 flex items-center justify-between">
-      <div className="flex items-center space-x-3 md:space-x-4">
+    <nav className="absolute top-0 left-0 w-full z-30 bg-gray-900/40 backdrop-blur-md border-b border-white/5 text-white px-3 sm:px-4 py-2 flex items-center justify-between gap-1 sm:gap-2">
+      {/* min-w-0 lets this group shrink so the button row scrolls inside the header instead of widening the page on mobile */}
+      <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4 min-w-0 flex-1">
         <div className="text-xl font-black italic tracking-tighter text-white shrink-0">V-POKER</div>
-        <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
+        <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1 min-w-0">
           <button 
             onClick={onLobbyClick}
-            className="px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 whitespace-nowrap"
+            className="px-2.5 sm:px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 whitespace-nowrap"
           >
             Phòng chờ
           </button>
           
           <button 
             onClick={onChatOpen}
-            className="relative px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 flex items-center space-x-2 whitespace-nowrap"
+            className="relative px-2.5 sm:px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 flex items-center sm:space-x-2 whitespace-nowrap"
           >
             <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -74,7 +75,8 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
             <Link
               href={`/recap/${encodeURIComponent(currentUser.userName)}`}
               title="Recap 2026 của bạn"
-              className="px-3 py-2 rounded-lg text-[13px] font-bold bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white transition-all hover:brightness-110 active:scale-95 whitespace-nowrap"
+              // Hidden on phones to keep the header within the viewport; the profile menu has the same link.
+              className="hidden sm:inline-block px-3 py-2 rounded-lg text-[13px] font-bold bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white transition-all hover:brightness-110 active:scale-95 whitespace-nowrap"
             >
               🎉<span className="hidden sm:inline"> Recap 2026</span>
             </Link>
@@ -85,7 +87,7 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             aria-pressed={!soundEnabled}
-            className="px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 flex items-center whitespace-nowrap"
+            className="px-2.5 sm:px-3 py-2 rounded-lg text-[13px] font-bold bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 flex items-center whitespace-nowrap"
           >
             <svg className={`w-4 h-4 ${soundEnabled ? 'text-indigo-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5L6 9H2v6h4l5 4V5z" />
@@ -100,10 +102,10 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
         </div>
       </div>
 
-      <div className="flex items-center space-x-4 relative" ref={dropdownRef}>
+      <div className="flex items-center space-x-4 relative shrink-0" ref={dropdownRef}>
         <button 
           onClick={() => setProfileOpen(!profileOpen)}
-          className={`flex items-center space-x-2 px-3 py-2 rounded-xl transition-all ${profileOpen ? 'bg-white/10' : 'hover:bg-white/10'}`}
+          className={`flex items-center space-x-1.5 sm:space-x-2 px-1.5 sm:px-3 py-2 rounded-xl transition-all ${profileOpen ? 'bg-white/10' : 'hover:bg-white/10'}`}
         >
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-xs shadow-lg">
             {currentUser?.userName?.[0]?.toUpperCase()}
@@ -118,7 +120,7 @@ export default function TopMenu({ data, user, onLobbyClick, chatCount, onChatOpe
         </button>
 
         {profileOpen && (
-          <div className="absolute top-full right-0 mt-2 w-56 bg-gray-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden py-2 ">
+          <div className="absolute top-full right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-5rem)] overflow-x-hidden overflow-y-auto bg-gray-900 border border-white/10 rounded-2xl shadow-2xl py-2">
             <div className="px-4 py-2 border-b border-white/5 mb-2">
               <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">Người chơi</p>
               <p className="text-sm font-bold truncate leading-none">{currentUser?.userName}</p>
