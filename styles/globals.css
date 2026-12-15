@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .bg-diagonal-stripes {
     background-image: repeating-linear-gradient(
       45deg,
