@@ -136,8 +136,6 @@ export default function GameHistoryDetailPage() {
                     pot={currentPot}
                     cards={currentCards}
                     start={true}
-                    finish={currentStep?.isFinal}
-                    hideTipDealer
                   />
                 </div>
               </div>
