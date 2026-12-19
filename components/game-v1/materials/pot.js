@@ -7,27 +7,25 @@ const Pot = ({ balance }) => (
   </div>
 )
 
-export default function pot({ cards, pot, start, onClickTipDealer, finish, hideTipDealer }) {
+export default function pot({ cards, pot, start }) {
+  const pots = (pot || []).filter((p) => !!p.balance)
   return (
-    <div className="w-full md:w-1/2 flex flex-col items-center">
-      {!(start && !finish) && !hideTipDealer && <button onClick={onClickTipDealer} className="italic bg-white p-1 pl-2 pr-2 rounded mb-4 focus:outline-none" type="button">Tip Dealer</button>}
-      <div className="flex justify-around w-3/4 mb-4 sm:mb-0 flex-wrap md:mb-10">
-        {
-          !!pot && pot.map((p, i) => !!p.balance && <Pot key={i} balance={p.balance} />)
-        }
-      </div>
-      <div className="flex flex-wrap justify-center w-full gap-y-2 ">
-        <div className="flex">
-          {
-            start && [0, 1, 2].map((i) => <Card key={i} data={cards[i] || 'u'} />)
-          }
+    <div className="w-full md:w-1/2 flex flex-col items-center gap-2 md:gap-6">
+      {pots.length > 0 && (
+        <div className="flex justify-around w-3/4 flex-wrap">
+          {pots.map((p, i) => <Pot key={i} balance={p.balance} />)}
         </div>
-        <div className="flex">
-          {
-            start && [3, 4].map((i) => <Card key={i} data={cards[i] || 'u'} />)
-          }
+      )}
+      {start && (
+        <div className="flex flex-wrap justify-center w-full gap-y-2">
+          <div className="flex">
+            {[0, 1, 2].map((i) => <Card key={i} data={cards[i] || 'u'} />)}
+          </div>
+          <div className="flex">
+            {[3, 4].map((i) => <Card key={i} data={cards[i] || 'u'} />)}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useToasts } from 'react-toast-notifications'
 
 import { useAppSound } from '../../hooks/useAppSound';
@@ -8,9 +8,8 @@ import CharmPicker from '../charm/charmPicker'
 import Pot from './materials/pot'
 import {
   startGame, shuffleCards, preFlop, playerAction, reset,
-  showAllCards, playerTipDealer,
+  showAllCards,
 } from '../../api/poker'
-import Modal from '../modal'
 import BetModal from './betModal'
 import Spin from '../spin'
 import ChatFloating from './chatFloating'
@@ -23,9 +22,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
 
   const [loadingPlayerAction, setLoadingPlayerAction] = useState(false)
   const [isOpenModalBet, setOpenModalBet] = useState(false);
-  const [isOpenModalTip, setOpenModalTip] = useState(false);
   const [isHiddenCard, setHiddenCard] = useState(false)
-  const tipInput = useRef(null);
   const [autoAction, setAutoAction] = useState(null); // 'FOLD', 'CALL_CHECK'
   const [autoActionBetValue, setAutoActionBetValue] = useState(0);
   const { addToast } = useToasts()
@@ -204,30 +201,6 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
     setLoadingPlayerAction(false)
   }
 
-  const onActionTip = async () => {
-    setLoadingPlayerAction(true)
-    let tip = tipInput.current.value;
-    if (+tip == 'NaN') {
-      return addToast('Tip sai định dạng số', {
-        appearance: 'error',
-      })
-    }
-    setOpenModalTip(false)
-    try {
-      await playerTipDealer({ tip })
-      // return addToast('Tip thành công', {
-      //   appearance: 'success',
-      // })
-    } catch (err) {
-      if (err?.response?.data?.error) {
-        addToast(err?.response?.data?.error, {
-          appearance: 'error',
-        })
-      }
-    }
-    setLoadingPlayerAction(false)
-  }
-
   const onShowAllCards = async () => {
     setLoadingDealerAction(true)
     try {
@@ -337,8 +310,6 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
               pot={data?.table?.pot}
               cards={[...(data?.table?.flop || []), data?.table?.turn, data?.table?.river].filter(Boolean)}
               start={data?.table?.start}
-              onClickTipDealer={() => setOpenModalTip(true)}
-              finish={data?.table?.finish}
             />
 
           </div>
@@ -471,21 +442,6 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
         onConfirm={onActionBet}
         data={data}
       />
-      {
-        isOpenModalTip && (
-          <Modal
-            isOpen={isOpenModalTip}
-            onClose={() => setOpenModalTip(false)}
-            loading={false}
-            onCancel={() => setOpenModalTip(false)}
-            onConfirm={() => onActionTip()}
-          >
-            <div className="flex flex-col items-center justify-center w-full">
-              <input className="border-2 rounded mb-4" type="input" ref={tipInput} defaultValue={0} />
-            </div>
-          </Modal>
-        )
-      }
     </div>
   )
 }
