@@ -157,7 +157,10 @@ const normalizeData = (payload) => {
       } else if (action.action === 'check') {
         // no chip change
       } else if (action.action === 'call') {
-        const spend = Math.min(Number(action.amount || 0), pos.chips)
+        // Server ghi amount của call = tổng cược sau khi call (= currentBet), và = 0
+        // nếu call khép vòng (server đã gom cược trước khi ghi log). Vì vậy không dựa
+        // vào amount: số chip bỏ thêm luôn là phần còn thiếu so với currentBet.
+        const spend = Math.max(0, Math.min(currentBet - pos.betBalance, pos.chips))
         pos.chips -= spend
         pos.betBalance += spend
       } else if (action.action === 'bet' || action.action === 'raise') {
