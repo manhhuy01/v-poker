@@ -150,7 +150,14 @@ export default function GameHistoryDetailPage() {
         <div className="mx-auto mt-4 w-full max-w-[1400px] rounded-2xl border border-white/20 bg-white/80 p-3 text-slate-900 backdrop-blur-sm md:border-white/10 md:bg-black/30 md:text-white">
           <div className="mb-3 flex items-center justify-between text-sm text-slate-600 md:text-white/70">
             <span>{step}/{Math.max(steps.length - 1, 0)}</span>
-            <span>{steps[step]?.label}</span>
+            <span className="flex items-center gap-2">
+              {currentStep?.roundLabel && (
+                <span className="rounded-md bg-green-900/10 px-2 py-0.5 text-xs font-bold uppercase text-green-950 md:bg-white/15 md:text-white">
+                  {currentStep.roundLabel}
+                </span>
+              )}
+              <span>{currentStep?.label}</span>
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -164,6 +171,7 @@ export default function GameHistoryDetailPage() {
             <div className="flex flex-1 gap-2 overflow-x-auto">
               {steps.map((item, index) => (
                 <button
+                  title={item.roundLabel}
                   key={`${item.label}-${index}`}
                   onClick={() => setStep(index)}
                   className={`whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold ${index === step ? 'bg-white text-black' : 'bg-slate-200 text-slate-700 md:bg-white/10 md:text-white/80'}`}

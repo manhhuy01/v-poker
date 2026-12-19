@@ -58,6 +58,19 @@ describe('normalizeData - ván 1662 (call amount theo kiểu server)', () => {
     })
   })
 
+  it('chia vòng: pre-flop → flop → turn → river → showdown (cuongvu all-in vẫn còn trong ván)', () => {
+    const streets = steps.filter((s) => /^(Flop|Turn|River) - /.test(s.label)).map((s) => s.label)
+    expect(streets).toEqual(['Flop - Qh 6s 4d', 'Turn - 6h', 'River - 7c'])
+    expect(steps[findStep('nhat check')].round).toBe('pre-flop')
+    expect(steps[findStep('manhhuy01 bet')].round).toBe('flop')
+    expect(steps[findStep('cuongvu all-in')].round).toBe('turn')
+    const last = steps[steps.length - 1]
+    expect(steps[steps.length - 2].label).toBe('tuan fold')
+    expect(steps[steps.length - 2].round).toBe('river')
+    expect(last.label).toBe('Showdown')
+    expect(last.round).toBe('showdown')
+  })
+
   it('tổng pot cuối = tổng chip đã bỏ = winBalance của người thắng', () => {
     const final = steps[steps.length - 1]
     expect(final.pot[0].balance).toBe(28)

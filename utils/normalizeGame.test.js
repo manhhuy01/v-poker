@@ -396,8 +396,8 @@ describe('normalizeData - Case 1', () => {
     expect(steps[25].pot[0].balance).toBe(55)
   })
 
-  it('Step 26: Kết thúc', () => {
-    expect(steps[26].label).toBe('Kết thúc')
+  it('Step 26: Showdown', () => {
+    expect(steps[26].label).toBe('Showdown')
     expect(steps[26].isFinal).toBe(true)
     expect(steps[26].pot[0].balance).toBe(79)
   })
@@ -473,8 +473,8 @@ describe('case-2-normalizeData', () => {
     expect(steps[29].label).toBe('tuan call')
   })
 
-  it('Step 30: Kết thúc', () => {
-    expect(steps[30].label).toBe('Kết thúc')
+  it('Step 30: Showdown', () => {
+    expect(steps[30].label).toBe('Showdown')
     expect(steps[30].isFinal).toBe(true)
     expect(steps[30].positions[2].chips).toBe(63)
     expect(steps[30].positions[3].chips).toBe(0)
