@@ -16,6 +16,10 @@ import ChatFloating from './chatFloating'
 import QuickChatInput from './quickChatInput'
 import { getCallAmount } from '../../utils/callAmount'
 
+// Khoá nút action trong chốc lát khi vừa tới lượt: các nút hiện ra đúng chỗ nút Auto,
+// người đang bấm Auto Call/Check dễ bấm nhầm Call/Bet.
+const TURN_LOCK_MS = 300
+
 export default function Game({ data, onEditClick, onAddClick, onChatOpen, messages, countChat, charms = {}, onPickCharm }) {
   const playDingSound = useAppSound('/ding.mp3');
   const [isFullScreen, setFullScreen] = useState(false)
@@ -26,6 +30,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   const [isHiddenCard, setHiddenCard] = useState(false)
   const [autoAction, setAutoAction] = useState(null); // 'FOLD', 'CALL_CHECK'
   const [autoActionBetValue, setAutoActionBetValue] = useState(0);
+  const [readyTurn, setReadyTurn] = useState(null)
   const { addToast } = useToasts()
 
   useEffect(() => {
@@ -46,6 +51,23 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
       setAutoActionBetValue(0);
     }
   }, [data?.user?.position?.isThinking, autoAction, autoActionBetValue])
+
+  // Khoá theo từng lượt. Phải tính cả vòng bài: đóng vòng rồi được đi trước ở vòng sau
+  // thì isThinking vẫn true liên tục. Lượt chưa có trong readyTurn là khoá, nên nút đã khoá
+  // ngay từ lần render đầu. Auto action và tự FOLD/CHECK khi hết giờ không đi qua nút.
+  const turnKey = data?.user?.position?.isThinking
+    ? `turn-${[data?.table?.flop, data?.table?.turn, data?.table?.river].filter((c) => c?.length).length}`
+    : null;
+  useEffect(() => {
+    if (!turnKey) return undefined;
+    const id = setTimeout(() => setReadyTurn(turnKey), TURN_LOCK_MS);
+    return () => {
+      clearTimeout(id);
+      setReadyTurn(null);
+      // Lượt đã qua: không để cụm nút kẹt ở trạng thái đang gửi nếu request bị treo.
+      setLoadingPlayerAction(false);
+    };
+  }, [turnKey])
 
   // Reset auto call/check if somebody raises
   useEffect(() => {
@@ -266,6 +288,9 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   const isCanFold = !isAllIn && isPreFlop && !isFold && !isFinish
   const isCanShowCard = isFinish && !isFold && !data?.table?.isShowDown
   const isCanBet = !isAllIn && !isFinish
+  const isActionDisabled = loadingPlayerAction || (isThinking && readyTurn !== turnKey)
+  // Chỉ mờ khi đang gửi; khoá lúc vừa tới lượt quá ngắn, làm mờ sẽ thành nháy.
+  const actionStateClass = loadingPlayerAction ? 'opacity-50 cursor-not-allowed' : 'enabled:hover:scale-105'
   return (
     <div className="game-container relative w-full h-dvh bg-gray-800 overflow-hidden">
       <div className="game-layout pt-16 pb-40 w-full h-dvh flex items-center justify-center">
@@ -373,21 +398,21 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
           (!data?.table?.preFlop || isThinking || data?.table?.finish) && data?.user?.position && (
             <div className="flex flex-row items-center gap-4 sm:gap-4 shrink-0 ml-1">
               {
-                isCanFold && <button onClick={onActionFold} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-gray-400 bg-gradient-to-br from-gray-900 to-black border border-rose-950/50 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-black/80 hover:bg-zinc-900 transition-all focus:outline-none" type="button">
-                  <Spin loading={loadingPlayerAction} />
+                isCanFold && <button onClick={onActionFold} disabled={isActionDisabled} className={`${actionStateClass} relative flex-none flex flex-col items-center justify-center text-rose-200 bg-rose-950 border border-rose-500/70 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-black/80 enabled:hover:bg-rose-900 transition-all focus:outline-none`} type="button">
+                  <Spin loading={loadingPlayerAction} overlay />
                   <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">Fold</span>
                 </button>
               }
               {
-                isCanCheck && <button onClick={onActionCheck} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-cyan-600 to-cyan-800 border border-cyan-500/40 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm hover:scale-105 shadow-lg shadow-cyan-900/40 transition-all focus:outline-none" type="button">
-                  <Spin loading={loadingPlayerAction} />
+                isCanCheck && <button onClick={onActionCheck} disabled={isActionDisabled} className={`${actionStateClass} relative flex-none flex flex-col items-center justify-center text-white bg-emerald-700 border border-emerald-400/60 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-lg shadow-emerald-900/40 transition-all focus:outline-none`} type="button">
+                  <Spin loading={loadingPlayerAction} overlay />
                   <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">Check</span>
                 </button>
               }
               {
                 isCanCall && (
-                  <button onClick={onActionCall} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-600 border border-amber-400/40 min-w-[4.25rem] px-2 py-1.5 sm:px-8 sm:py-1.5 rounded sm:rounded-2xl font-bold text-[10px] shadow-xl shadow-amber-900/40 hover:scale-105 transition-all focus:outline-none" type="button">
-                    <Spin loading={loadingPlayerAction} />
+                  <button onClick={onActionCall} disabled={isActionDisabled} className={`${actionStateClass} relative flex-none flex flex-col items-center justify-center text-white ${isCallAllIn ? 'bg-orange-700 border-orange-300' : 'bg-emerald-700 border-emerald-400/60'} border min-w-[4.25rem] px-2 py-1.5 sm:px-8 sm:py-1.5 rounded sm:rounded-2xl font-bold text-[10px] shadow-xl shadow-black/40 transition-all focus:outline-none`} type="button">
+                    <Spin loading={loadingPlayerAction} overlay />
                     <span className="uppercase tracking-tighter whitespace-nowrap px-0.5 leading-3">{isCallAllIn ? 'Call All-in' : 'Call'}</span>
                     <span className={`whitespace-nowrap px-0.5 ${callAmount >= 1000000 ? 'text-xs tracking-tighter' : 'text-sm'} leading-[15px] sm:text-base sm:leading-5 font-black tabular-nums`}>{callAmount.toLocaleString()}</span>
                   </button>
@@ -396,16 +421,17 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
 
               {
                 isCanBet && data?.table?.start && (
-                  <button onClick={() => setOpenModalBet(true)} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-blue-500 to-indigo-700 border border-blue-400/40 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-blue-900/40 hover:scale-105 transition-all focus:outline-none" type="button">
-                    <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">Bet</span>
+                  <button onClick={() => setOpenModalBet(true)} className={`${actionStateClass} relative flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-blue-600 to-indigo-700 border border-blue-400/40 min-w-[4rem] px-4 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-blue-900/40 transition-all focus:outline-none`} type="button" disabled={isActionDisabled}>
+                    <Spin loading={loadingPlayerAction} overlay />
+                    <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">{data?.table?.currentBet > 0 ? 'Raise' : 'Bet'}</span>
                   </button>
                 )
               }
 
               {
                 isCanShowCard && (
-                  <button onClick={onActionShow} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-emerald-500 to-teal-700 border border-emerald-400/40 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-emerald-900/40 hover:scale-105 transition-all focus:outline-none" type="button">
-                    <Spin loading={loadingPlayerAction} />
+                  <button onClick={onActionShow} disabled={isActionDisabled} className={`${actionStateClass} relative flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-emerald-500 to-teal-700 border border-emerald-400/40 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-emerald-900/40 transition-all focus:outline-none`} type="button">
+                    <Spin loading={loadingPlayerAction} overlay />
                     <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">Show</span>
                   </button>
                 )
