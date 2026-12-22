@@ -154,11 +154,9 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
       try {
         await reset();
       } catch (err) {
-        if (err?.response?.data?.error) {
-          addToast(err?.response?.data?.error, {
-            appearance: 'error',
-          })
-        }
+        addToast(err?.response?.data?.error || 'Chưa dọn được ván, vui lòng thử lại', {
+          appearance: 'error',
+        })
       }
       setLoadingDealerAction(false)
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -9,6 +9,8 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart, ReferenceLine
 } from 'recharts';
 
+// Giữ qua các lần chuyển trang (vd quay lại từ trang replay) để hiện ngay số liệu lần trước.
+// Vẫn luôn tải lại sau đó: số liệu đổi sau mỗi ván và sau khi reset số dư.
 const reportCache = {
   summary: null,
   logs: {},
@@ -67,6 +69,8 @@ export default function Report({ user }) {
 
   const [summaryLoaded, setSummaryLoaded] = useState(false)
   const [logsCache, setLogsCache] = useState({})
+  // bộ lọc đang xem, để kết quả tải về trễ của bộ lọc cũ không hiện nhầm
+  const viewingLogsKey = useRef()
   const [viewingUserId, setViewingUserId] = useState(user.id)
   const [viewingUserName, setViewingUserName] = useState(user.userName)
   const [chartData, setChartData] = useState([])
@@ -118,6 +122,7 @@ export default function Report({ user }) {
       if (!summaryLoaded) fetchSummary()
     } else {
       const cacheKey = `${viewingUserId}-${days}-${page}-${limit}`
+      viewingLogsKey.current = cacheKey
       if (logsCache[cacheKey]) {
         setGameLogs(logsCache[cacheKey])
         updateChartData(logsCache[cacheKey])
@@ -146,10 +151,9 @@ export default function Report({ user }) {
   const fetchSummary = async () => {
     if (reportCache.summary) {
       setSummaryData(reportCache.summary)
-      setSummaryLoaded(true)
-      return
+    } else {
+      setLoading(true)
     }
-    setLoading(true)
     try {
       const res = await api.getReportSummary()
       const data = res.data.data || []
@@ -184,19 +188,22 @@ export default function Report({ user }) {
   }
 
   const fetchGameLogs = async (cacheKey) => {
-    if (reportCache.logs[cacheKey]) {
-      const data = reportCache.logs[cacheKey]
-      setGameLogs(data)
-      updateChartData(data)
-      return
+    const cached = reportCache.logs[cacheKey]
+    if (cached) {
+      setGameLogs(cached)
+      updateChartData(cached)
+    } else {
+      setLoading(true)
     }
-    setLoading(true)
     try {
       const res = await api.getGameLogs(viewingUserId, { days, page, limit })
       const data = res.data.data || []
       reportCache.logs[cacheKey] = data
-      setGameLogs(data)
       setLogsCache(prev => ({ ...prev, [cacheKey]: data }))
+      if (viewingLogsKey.current !== cacheKey) return
+      // không có gì mới thì giữ nguyên vùng đang chọn trên biểu đồ
+      if (cached && JSON.stringify(cached) === JSON.stringify(data)) return
+      setGameLogs(data)
       updateChartData(data)
     } catch (err) {
       addToast('Không thể tải lịch sử chơi', { appearance: 'error' })
@@ -211,7 +218,8 @@ export default function Report({ user }) {
     try {
       await api.resetBalanceAllPlayers()
       addToast('Reset số dư thành công', { appearance: 'success' })
-      fetchSummary()
+      reportCache.summary = null
+      await fetchSummary()
     } catch (err) {
       addToast(err?.response?.data?.error || 'Reset số dư thất bại', { appearance: 'error' })
     } finally {
