@@ -1,5 +1,8 @@
 import io from 'socket.io-client';
+import { DEADLINE_MS } from '../utils/actionSender'
 let socket;
+// true khi server báo nhận action qua socket trên kết nối hiện tại (server cũ không báo)
+let actionReady = false;
 
 const API = process.env.NEXT_PUBLIC_API
 
@@ -9,6 +12,8 @@ export const initiateSocket = ({ token }) => {
   // Không tự gọi socket.connect() khi disconnect: socket.io-client đã tự reconnect
   // (có backoff); gọi thêm thì chồng lên cơ chế đó và bắt tay lại liên tục khi mạng chập chờn.
   socket = io(API, { query: { token }, transports: ['websocket'] })
+  socket.on('actionReady', () => { actionReady = true })
+  socket.on('disconnect', () => { actionReady = false })
   console.log(`connected socket...`);
 }
 
@@ -44,6 +49,27 @@ export const sendMessage = ({ message, userName }) => {
 export const sendCharm = ({ type, value }) => {
   if (!socket) return;
   socket.emit('sendCharm', type === 'dice' ? { type, value } : { type })
+}
+
+// Gửi action qua socket, onReply({ status, error }) khi có ack, onReply(null) khi mất ack
+// (socket đứt, quá hạn). Trả false nếu không gửi được ngay; khi đó KHÔNG để socket.io giữ
+// action trong sendBuffer rồi tự gửi muộn lúc kết nối lại.
+export const emitPlayerAction = (payload, onReply) => {
+  if (!socket?.connected || !actionReady) return false
+  const buffered = socket.sendBuffer.length
+  socket.timeout(DEADLINE_MS).emit('playerAction', payload, (err, reply) => onReply(err ? null : reply))
+  if (socket.sendBuffer.length > buffered) {
+    // connected nhưng ping đã quá hạn (vd máy vừa mở khoá màn hình): socket.io đưa vào buffer
+    socket.sendBuffer.length = buffered
+    return false
+  }
+  return true
+}
+
+// Bỏ kết nối hiện tại và kết nối lại để lấy state mới, dùng khi socket có vẻ đã chết mà
+// chưa bị phát hiện (ping timeout mất tới ~45 giây).
+export const reconnectSocket = () => {
+  if (socket?.connected) socket.io.engine.close()
 }
 
 export const subscribeToCharm = (cb) => {

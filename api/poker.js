@@ -45,7 +45,8 @@ export const preFlop = () => axios.post('/game/preFlop');
 export const reset = () => axios.post('/game/reset');
 export const showAllCards = () => axios.post('/game/showAllCards');
 export const resetBalanceAllPlayers = () => axios.post('/game/resetBalanceAllPlayers');
-export const playerAction = ({ type, betBalance, isAllIn }) => axios.post('/player/action', { type, betBalance, isAllIn})
+// Gọi qua playerAction ở api/playerAction.js (chọn socket/REST, gửi lại khi mạng yếu)
+export const postPlayerAction = (payload) => axios.post('/player/action', payload)
 
 export const getReportSummary = () => axios.get('/report/summary')
 export const getGameLogs = (userId, { days, page, limit }) => axios.get(`/report/game-logs/${userId}?days=${days}&page=${page}&limit=${limit}`)

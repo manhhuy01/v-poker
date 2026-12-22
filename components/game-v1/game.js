@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useToasts } from 'react-toast-notifications'
 
 import { useAppSound } from '../../hooks/useAppSound';
@@ -7,9 +7,11 @@ import Position from './materials/position'
 import CharmPicker from '../charm/charmPicker'
 import Pot from './materials/pot'
 import {
-  startGame, shuffleCards, preFlop, playerAction, reset,
+  startGame, shuffleCards, preFlop, reset,
   showAllCards,
 } from '../../api/poker'
+import { playerAction } from '../../api/playerAction'
+import { reconnectSocket } from '../../api/socket'
 import BetModal from './betModal'
 import Spin from '../spin'
 import ChatFloating from './chatFloating'
@@ -19,6 +21,9 @@ import { getCallAmount } from '../../utils/callAmount'
 // Khoá nút action trong chốc lát khi vừa tới lượt: các nút hiện ra đúng chỗ nút Auto,
 // người đang bấm Auto Call/Check dễ bấm nhầm Call/Bet.
 const TURN_LOCK_MS = 300
+
+// Action đã được server nhận mà sau chừng này vẫn chưa thấy state mới thì coi như socket đã chết.
+const STATE_WAIT_MS = 5000
 
 export default function Game({ data, onEditClick, onAddClick, onChatOpen, messages, countChat, charms = {}, onPickCharm }) {
   const playDingSound = useAppSound('/ding.mp3');
@@ -31,6 +36,11 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   const [autoAction, setAutoAction] = useState(null); // 'FOLD', 'CALL_CHECK'
   const [autoActionBetValue, setAutoActionBetValue] = useState(0);
   const [readyTurn, setReadyTurn] = useState(null)
+  // Lượt đã action xong: giữ khoá nút tới khi state mới về, tránh bấm thêm lần nữa ở khoảng giữa.
+  const [actedTurnId, setActedTurnId] = useState(null)
+  const pressRef = useRef(null) // lần bấm đang chờ trả lời
+  const turnId = data?.table?.turnId // mã lượt do server cấp (server cũ không có)
+  const isActed = !!turnId && actedTurnId === turnId
   const { addToast } = useToasts()
 
   useEffect(() => {
@@ -56,7 +66,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   // thì isThinking vẫn true liên tục. Lượt chưa có trong readyTurn là khoá, nên nút đã khoá
   // ngay từ lần render đầu. Auto action và tự FOLD/CHECK khi hết giờ không đi qua nút.
   const turnKey = data?.user?.position?.isThinking
-    ? `turn-${[data?.table?.flop, data?.table?.turn, data?.table?.river].filter((c) => c?.length).length}`
+    ? turnId || `turn-${[data?.table?.flop, data?.table?.turn, data?.table?.river].filter((c) => c?.length).length}`
     : null;
   useEffect(() => {
     if (!turnKey) return undefined;
@@ -64,10 +74,21 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
     return () => {
       clearTimeout(id);
       setReadyTurn(null);
-      // Lượt đã qua: không để cụm nút kẹt ở trạng thái đang gửi nếu request bị treo.
-      setLoadingPlayerAction(false);
     };
   }, [turnKey])
+
+  // Lượt đã qua: không để cụm nút kẹt ở trạng thái đang gửi nếu request bị treo.
+  const pressScope = turnId || turnKey
+  useEffect(() => () => {
+    pressRef.current = null;
+    setLoadingPlayerAction(false);
+  }, [pressScope])
+
+  useEffect(() => {
+    if (!isActed) return undefined;
+    const id = setTimeout(reconnectSocket, STATE_WAIT_MS);
+    return () => clearTimeout(id);
+  }, [isActed])
 
   // Reset auto call/check if somebody raises
   useEffect(() => {
@@ -143,85 +164,43 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
     }
   }
 
-  const onActionCall = async () => {
+  const sendAction = async (action) => {
+    // Mỗi lần bấm là một object riêng: trả lời đến muộn của lần bấm cũ không đụng tới lần mới.
+    if (pressRef.current) return
+    const press = {}
+    pressRef.current = press
     setLoadingPlayerAction(true)
     try {
-      await playerAction({ type: 'CALL' })
+      await playerAction({ ...action, turnId })
+      if (action.type !== 'SHOW') setActedTurnId(turnId)
     } catch (err) {
-      if (err?.response?.data?.error) {
+      // Mất phản hồi nhưng bàn đã sang lượt khác thì không cần báo nữa.
+      const isOutdated = err?.isNetworkError && pressRef.current !== press
+      if (err?.response?.data?.error && !isOutdated) {
         addToast(err?.response?.data?.error, {
           appearance: 'error',
         })
       }
     }
-    setLoadingPlayerAction(false)
-  }
-
-  const onActionFold = async () => {
-    setLoadingPlayerAction(true)
-    try {
-      await playerAction({ type: 'FOLD' })
-    } catch (err) {
-      if (err?.response?.data?.error) {
-        addToast(err?.response?.data?.error, {
-          appearance: 'error',
-        })
-      }
-    }
-    setLoadingPlayerAction(false)
-  }
-
-  const onActionCheck = async () => {
-    setLoadingPlayerAction(true)
-    try {
-      await playerAction({ type: 'CHECK' })
-    } catch (err) {
-      if (err?.response?.data?.error) {
-        addToast(err?.response?.data?.error, {
-          appearance: 'error',
-        })
-      }
-    }
-    setLoadingPlayerAction(false)
-  }
-
-  const onActionShow = async () => {
-    setLoadingPlayerAction(true)
-    try {
-      await playerAction({ type: 'SHOW' })
-    } catch (err) {
-      if (err?.response?.data?.error) {
-        addToast(err?.response?.data?.error, {
-          appearance: 'error',
-        })
-      }
-    }
-    setLoadingPlayerAction(false)
-  }
-
-  const onActionBet = async (betBalance) => {
-    setLoadingPlayerAction(true)
-    if (+betBalance == 'NaN' && betBalance != 'all-in') {
+    if (pressRef.current === press) {
+      pressRef.current = null
       setLoadingPlayerAction(false)
+    }
+  }
+
+  const onActionCall = () => sendAction({ type: 'CALL' })
+  const onActionFold = () => sendAction({ type: 'FOLD' })
+  const onActionCheck = () => sendAction({ type: 'CHECK' })
+  const onActionShow = () => sendAction({ type: 'SHOW' })
+
+  const onActionBet = (betBalance) => {
+    if (betBalance != 'all-in' && Number.isNaN(+betBalance)) {
       return addToast('Bet sai định dạng', {
         appearance: 'error',
       })
     }
     setOpenModalBet(false)
-    try {
-      if (betBalance == 'all-in') {
-        await playerAction({ type: 'BET', userName: data?.user?.userName, isAllIn: true })
-      } else {
-        await playerAction({ type: 'BET', userName: data?.user?.userName, betBalance: +betBalance })
-      }
-    } catch (err) {
-      if (err?.response?.data?.error) {
-        addToast(err?.response?.data?.error, {
-          appearance: 'error',
-        })
-      }
-    }
-    setLoadingPlayerAction(false)
+    return sendAction(betBalance == 'all-in' ? { type: 'BET', isAllIn: true } : { type: 'BET', betBalance: +betBalance })
   }
 
   const onShowAllCards = async () => {
@@ -288,9 +267,9 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   const isCanFold = !isAllIn && isPreFlop && !isFold && !isFinish
   const isCanShowCard = isFinish && !isFold && !data?.table?.isShowDown
   const isCanBet = !isAllIn && !isFinish
-  const isActionDisabled = loadingPlayerAction || (isThinking && readyTurn !== turnKey)
+  const isActionDisabled = loadingPlayerAction || isActed || (isThinking && readyTurn !== turnKey)
   // Chỉ mờ khi đang gửi; khoá lúc vừa tới lượt quá ngắn, làm mờ sẽ thành nháy.
-  const actionStateClass = loadingPlayerAction ? 'opacity-50 cursor-not-allowed' : 'enabled:hover:scale-105'
+  const actionStateClass = loadingPlayerAction || isActed ? 'opacity-50 cursor-not-allowed' : 'enabled:hover:scale-105'
   return (
     <div className="game-container relative w-full h-dvh bg-gray-800 overflow-hidden">
       <div className="game-layout pt-16 pb-40 w-full h-dvh flex items-center justify-center">
