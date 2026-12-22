@@ -14,6 +14,7 @@ import BetModal from './betModal'
 import Spin from '../spin'
 import ChatFloating from './chatFloating'
 import QuickChatInput from './quickChatInput'
+import { getCallAmount } from '../../utils/callAmount'
 
 export default function Game({ data, onEditClick, onAddClick, onChatOpen, messages, countChat, charms = {}, onPickCharm }) {
   const playDingSound = useAppSound('/ding.mp3');
@@ -257,6 +258,11 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   const isCanCheck = data?.user?.position?.betBalance == data?.table?.currentBet && !isFinish
     && isPlaying && !isFold && !isAllIn && isPreFlop
   const isCanCall = !isAllIn && isPreFlop && !isCanCheck && !isFinish
+  const { amount: callAmount, isAllIn: isCallAllIn } = getCallAmount({
+    currentBet: data?.table?.currentBet,
+    betBalance: data?.user?.position?.betBalance,
+    accBalance: data?.user?.position?.user?.accBalance,
+  })
   const isCanFold = !isAllIn && isPreFlop && !isFold && !isFinish
   const isCanShowCard = isFinish && !isFold && !data?.table?.isShowDown
   const isCanBet = !isAllIn && !isFinish
@@ -380,9 +386,10 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
               }
               {
                 isCanCall && (
-                  <button onClick={onActionCall} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-600 border border-amber-400/40 px-5 py-3 sm:px-8 sm:py-3 rounded sm:rounded-2xl font-bold text-[10px] sm:text-sm shadow-xl shadow-amber-900/40 hover:scale-105 transition-all focus:outline-none" type="button">
+                  <button onClick={onActionCall} disabled={loadingPlayerAction} className="flex-none flex flex-col items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-600 border border-amber-400/40 min-w-[4.25rem] px-2 py-1.5 sm:px-8 sm:py-1.5 rounded sm:rounded-2xl font-bold text-[10px] shadow-xl shadow-amber-900/40 hover:scale-105 transition-all focus:outline-none" type="button">
                     <Spin loading={loadingPlayerAction} />
-                    <span className="uppercase tracking-tighter whitespace-nowrap px-0.5">Call</span>
+                    <span className="uppercase tracking-tighter whitespace-nowrap px-0.5 leading-3">{isCallAllIn ? 'Call All-in' : 'Call'}</span>
+                    <span className={`whitespace-nowrap px-0.5 ${callAmount >= 1000000 ? 'text-xs tracking-tighter' : 'text-sm'} leading-[15px] sm:text-base sm:leading-5 font-black tabular-nums`}>{callAmount.toLocaleString()}</span>
                   </button>
                 )
               }
