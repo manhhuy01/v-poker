@@ -14,6 +14,22 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
 
+## Gửi action (fold/check/call/bet) qua socket hay REST
+
+| `NEXT_PUBLIC_ACTION_TRANSPORT` | Đường gửi |
+| --- | --- |
+| không đặt, hoặc giá trị khác `rest` | Socket; tự chuyển sang REST khi socket chưa sẵn sàng hoặc không phản hồi |
+| `rest` | Chỉ REST |
+
+Khi socket gặp sự cố, chuyển về REST:
+
+1. Vercel → Settings → Environment Variables → đặt `NEXT_PUBLIC_ACTION_TRANSPORT=rest` cho Production.
+2. Deployments → bản production mới nhất → Redeploy (biến được nhúng lúc build nên bắt buộc deploy lại).
+3. Deploy xong, người chơi tải lại trang. Tab chưa tải lại vẫn chạy bản cũ; API nhận cả hai đường nên
+   người đã tải lại và người chưa tải lại vẫn chơi chung bàn được. Ván đang chơi không bị ảnh hưởng.
+
+Quay lại socket: xoá biến rồi làm lại bước 2 và 3.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
