@@ -56,6 +56,12 @@
 }
 
 /* Custom classes ngoài @layer */
+
+/* Lá ngoài 5 lá của bài. Dùng filter thay cho opacity để lá vẫn đục, không lộ nền bàn và không
+   giống bài đã fold. Không thêm transition: bấm ẩn bài là phải hết tối ngay. */
+.dim-card {
+  filter: brightness(0.68);
+}
 .perspective {
   -webkit-perspective: 1000px;
   perspective: 1000px;
