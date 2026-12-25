@@ -5,6 +5,8 @@ import { useRouter } from 'next/router'
 import { useToasts } from 'react-toast-notifications'
 import * as api from '../api/poker'
 import Loading from '../components/loading'
+import MyRank from '../components/report/MyRank'
+import { buildProfitChart } from '../utils/profitChart'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart, ReferenceLine
 } from 'recharts';
@@ -13,7 +15,7 @@ import {
 // Vẫn luôn tải lại sau đó: số liệu đổi sau mỗi ván và sau khi reset số dư.
 const reportCache = {
   summary: null,
-  logs: {},
+  logs: {}, // { [bộ lọc]: { data, rank } }
 }
 
 export async function getServerSideProps(context) {
@@ -56,10 +58,15 @@ const TabButton = ({ active, onClick, children }) => (
 
 export default function Report({ user }) {
   const router = useRouter()
+  // API trả id dạng chuỗi (bigint), id trên URL được đọc thành số: dùng chung kiểu số để không bị
+  // coi là đổi người xem mà tải lại lịch sử lần nữa.
+  const myId = Number(user.id)
   const { addToast } = useToasts()
   const [activeTab, setActiveTab] = useState('summary')
   const [summaryData, setSummaryData] = useState([])
   const [gameLogs, setGameLogs] = useState([])
+  const [rank, setRank] = useState(null)
+  const [rankLoading, setRankLoading] = useState(false)
   const [loading, setLoading] = useState(false)
 
   // Game logs filters
@@ -71,7 +78,7 @@ export default function Report({ user }) {
   const [logsCache, setLogsCache] = useState({})
   // bộ lọc đang xem, để kết quả tải về trễ của bộ lọc cũ không hiện nhầm
   const viewingLogsKey = useRef()
-  const [viewingUserId, setViewingUserId] = useState(user.id)
+  const [viewingUserId, setViewingUserId] = useState(myId)
   const [viewingUserName, setViewingUserName] = useState(user.userName)
   const [chartData, setChartData] = useState([])
   const [rangeStart, setRangeStart] = useState(0)
@@ -82,19 +89,19 @@ export default function Report({ user }) {
     if (!router.isReady) return
 
     const nextTab = typeof router.query.tab === 'string' ? router.query.tab : 'summary'
-    const nextUserId = typeof router.query.userId === 'string' ? Number(router.query.userId) : user.id
+    const nextUserId = typeof router.query.userId === 'string' ? Number(router.query.userId) : myId
     const nextUserName = typeof router.query.userName === 'string' ? router.query.userName : user.userName
     const nextDays = typeof router.query.days === 'string' ? Number(router.query.days) : 7
     const nextPage = typeof router.query.page === 'string' ? Number(router.query.page) : 1
     const nextLimit = typeof router.query.limit === 'string' ? Number(router.query.limit) : 100
 
     setActiveTab(nextTab === 'logs' ? 'logs' : 'summary')
-    setViewingUserId(Number.isFinite(nextUserId) ? nextUserId : user.id)
+    setViewingUserId(Number.isFinite(nextUserId) ? nextUserId : myId)
     setViewingUserName(nextUserName || user.userName)
     setDays([7, 30, 365].includes(nextDays) ? nextDays : 7)
     setPage(Number.isFinite(nextPage) && nextPage > 0 ? nextPage : 1)
     setLimit([100, 500].includes(nextLimit) ? nextLimit : 100)
-  }, [router.isReady, router.query.tab, router.query.userId, router.query.userName, router.query.days, router.query.page, router.query.limit, user.id, user.userName])
+  }, [router.isReady, router.query.tab, router.query.userId, router.query.userName, router.query.days, router.query.page, router.query.limit, myId, user.userName])
 
   const updateReportQuery = (nextState) => {
     if (!router.isReady) return
@@ -124,8 +131,7 @@ export default function Report({ user }) {
       const cacheKey = `${viewingUserId}-${days}-${page}-${limit}`
       viewingLogsKey.current = cacheKey
       if (logsCache[cacheKey]) {
-        setGameLogs(logsCache[cacheKey])
-        updateChartData(logsCache[cacheKey])
+        showLogs(logsCache[cacheKey])
       } else {
         fetchGameLogs(cacheKey)
       }
@@ -168,44 +174,46 @@ export default function Report({ user }) {
   }
 
   const updateChartData = (data) => {
-    let cumulative = 0;
-    const processed = [...data].reverse().map((log, index) => {
-      const amount = Number(log.amount || 0);
-      if (log.type === 'win') cumulative += amount;
-      else if (log.type === 'lose') cumulative -= amount;
-      return {
-        ...log,
-        game: index + 1,
-        profit: cumulative,
-        time: new Date(log.created_at).toLocaleTimeString()
-      }
-    });
-    const finalData = [{ game: 0, profit: 0, time: '', id: 0 }, ...processed];
-    setChartData(finalData);
+    const points = buildProfitChart(data);
+    setChartData(points);
     setRangeStart(0);
-    setRangeEnd(finalData[finalData.length - 1].id);
+    setRangeEnd(points[points.length - 1].id);
     setSelectionPhase('none');
   }
 
+  const showRank = (nextRank) => {
+    setRank(nextRank)
+    setRankLoading(false)
+  }
+
+  const showLogs = (entry) => {
+    showRank(entry.rank)
+    setGameLogs(entry.data)
+    updateChartData(entry.data)
+  }
+
   const fetchGameLogs = async (cacheKey) => {
+    const withRank = viewingUserId === myId
     const cached = reportCache.logs[cacheKey]
     if (cached) {
-      setGameLogs(cached)
-      updateChartData(cached)
+      showLogs(cached)
     } else {
+      setRankLoading(withRank)
       setLoading(true)
     }
     try {
-      const res = await api.getGameLogs(viewingUserId, { days, page, limit })
-      const data = res.data.data || []
-      reportCache.logs[cacheKey] = data
-      setLogsCache(prev => ({ ...prev, [cacheKey]: data }))
+      const res = await api.getGameLogs(viewingUserId, { days, page, limit, withRank })
+      const entry = { data: res.data.data || [], rank: res.data.rank || null }
+      reportCache.logs[cacheKey] = entry
+      setLogsCache(prev => ({ ...prev, [cacheKey]: entry }))
       if (viewingLogsKey.current !== cacheKey) return
+      // người khác vừa chơi thì hạng vẫn đổi dù lịch sử của mình không đổi
+      showRank(entry.rank)
       // không có gì mới thì giữ nguyên vùng đang chọn trên biểu đồ
-      if (cached && JSON.stringify(cached) === JSON.stringify(data)) return
-      setGameLogs(data)
-      updateChartData(data)
+      if (cached && JSON.stringify(cached.data) === JSON.stringify(entry.data)) return
+      showLogs(entry)
     } catch (err) {
+      if (viewingLogsKey.current === cacheKey && !cached) showRank(null)
       addToast('Không thể tải lịch sử chơi', { appearance: 'error' })
     } finally {
       setLoading(false)
@@ -254,7 +262,8 @@ export default function Report({ user }) {
   const end = eIdx === -1 ? (chartData.length > 0 ? chartData.length - 1 : 0) : Math.max(sIdx, eIdx);
   const displayChartData = chartData.length > 0 ? chartData.slice(start, end + 1).map((d, i, arr) => ({
     ...d,
-    profit: d.profit - arr[0].profit, // Re-base to 0 for the selected segment
+    // Đang chọn một đoạn thì tính từ 0; xem toàn bộ thì giữ mức cộng dồn của cả kỳ
+    profit: selectionPhase === 'none' ? d.profit : d.profit - arr[0].profit,
     displayGame: i
   })) : [];
 
@@ -294,11 +303,11 @@ export default function Report({ user }) {
           <TabButton
             active={activeTab === 'logs'}
             onClick={() => {
-              setViewingUserId(user.id)
+              setViewingUserId(myId)
               setViewingUserName(user.userName)
               setPage(1)
               setActiveTab('logs')
-              updateReportQuery({ tab: 'logs', userId: user.id, userName: user.userName, page: 1 })
+              updateReportQuery({ tab: 'logs', userId: myId, userName: user.userName, page: 1 })
             }}
           >
             Lịch sử của tôi
@@ -349,11 +358,13 @@ export default function Report({ user }) {
                             <div
                               className="flex items-center space-x-3 cursor-pointer group/name"
                               onClick={() => {
-                                setViewingUserId(item.id)
+                                const userId = Number(item.id)
+                                if (!userId) return // API cũ chưa trả id
+                                setViewingUserId(userId)
                                 setViewingUserName(item.username)
                                 setPage(1)
                                 setActiveTab('logs')
-                                updateReportQuery({ tab: 'logs', userId: item.id, userName: item.username, page: 1 })
+                                updateReportQuery({ tab: 'logs', userId, userName: item.username, page: 1 })
                               }}
                             >
                               <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-indigo-200 uppercase group-hover/name:scale-110 transition-transform">
@@ -438,13 +449,13 @@ export default function Report({ user }) {
           <div className="space-y-6">
             <div className="flex flex-wrap gap-4 items-center justify-between">
               <div className="flex items-center space-x-4">
-                {viewingUserId !== user.id && (
+                {viewingUserId !== myId && (
                   <button
                     onClick={() => {
-                      setViewingUserId(user.id)
+                      setViewingUserId(myId)
                       setViewingUserName(user.userName)
                       setPage(1)
-                      updateReportQuery({ tab: 'logs', userId: user.id, userName: user.userName, page: 1 })
+                      updateReportQuery({ tab: 'logs', userId: myId, userName: user.userName, page: 1 })
                     }}
                     className="flex items-center space-x-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-colors border border-indigo-100"
                   >
@@ -539,6 +550,8 @@ export default function Report({ user }) {
                 </div>
               </div>
             </div>
+
+            {viewingUserId === myId && <MyRank rank={rank} days={days} loading={rankLoading} />}
 
             {/* Chart Section */}
             {chartData.length > 1 && (

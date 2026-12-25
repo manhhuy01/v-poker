@@ -49,6 +49,7 @@ export const resetBalanceAllPlayers = () => axios.post('/game/resetBalanceAllPla
 export const postPlayerAction = (payload) => axios.post('/player/action', payload)
 
 export const getReportSummary = () => axios.get('/report/summary')
-export const getGameLogs = (userId, { days, page, limit }) => axios.get(`/report/game-logs/${userId}?days=${days}&page=${page}&limit=${limit}`)
+// withRank: xin kèm hạng quanh người này trong kỳ
+export const getGameLogs = (userId, { days, page, limit, withRank }) => axios.get(`/report/game-logs/${userId}?days=${days}&page=${page}&limit=${limit}${withRank ? '&rank=1' : ''}`)
 export const getPokerLog = (pokerLogId) => axios.get(`/report/game/${pokerLogId}`)
 
