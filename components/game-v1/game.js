@@ -17,6 +17,7 @@ import Spin from '../spin'
 import ChatFloating from './chatFloating'
 import QuickChatInput from './quickChatInput'
 import { getCallAmount } from '../../utils/callAmount'
+import { getDimmedCards } from '../../utils/dimmedCards'
 
 // Khoá nút action trong chốc lát khi vừa tới lượt: các nút hiện ra đúng chỗ nút Auto,
 // người đang bấm Auto Call/Check dễ bấm nhầm Call/Bet.
@@ -247,6 +248,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
   }
 
   const hideCard = () => setHiddenCard(!isHiddenCard);
+  const dimmedCards = getDimmedCards(data, { isHiddenCard });
   const isFinish = data?.table?.finish;
   const isPlaying = data?.user?.position?.isPlaying || false;
   const isPreFlop = !!data?.table?.preFlop
@@ -303,6 +305,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
                     : undefined
                 }
                 clockOffset={data?.clockOffset}
+                dimmedCards={dimmedCards}
               />
             ))
           }
@@ -318,6 +321,7 @@ export default function Game({ data, onEditClick, onAddClick, onChatOpen, messag
               pot={data?.table?.pot}
               cards={[...(data?.table?.flop || []), data?.table?.turn, data?.table?.river].filter(Boolean)}
               start={data?.table?.start}
+              dimmedCards={dimmedCards}
             />
 
           </div>

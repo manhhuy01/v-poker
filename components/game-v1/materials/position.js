@@ -52,6 +52,7 @@ export default function position({
   charm,
   turnTimer,
   clockOffset,
+  dimmedCards = [],
 }) {
   let className;
   switch (+pos) {
@@ -225,7 +226,7 @@ export default function position({
             <div className="z-10 absolute -top-11 md:-top-14 flex">
               {
                 cards && cards.map((c, i) => {
-                  return <Card data={c} key={i} isFold={isFold} isHidden={isHiddenCard && isUserPlaying} />
+                  return <Card data={c} key={i} isFold={isFold} isHidden={isHiddenCard && isUserPlaying} isDimmed={dimmedCards.includes(c)} />
                 })
               }
               {/* The charm stands right on top of the cards: it only shows for a few seconds.
